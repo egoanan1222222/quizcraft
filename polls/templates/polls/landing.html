@@ -1,0 +1,489 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>QuizCraft — умная платформа для тестов и опросов</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; background: #0b1020; color: #f8fafc; overflow-x: hidden; }
+        .hero {
+            position: relative;
+            padding: 90px 0 80px;
+            background:
+                radial-gradient(circle at 15% 20%, rgba(99, 102, 241, 0.45), transparent 35%),
+                radial-gradient(circle at 85% 30%, rgba(236, 72, 153, 0.35), transparent 35%),
+                radial-gradient(circle at 50% 90%, rgba(139, 92, 246, 0.30), transparent 40%),
+                #0b1020;
+        }
+        .badge-glow {
+            display: inline-flex; align-items: center; gap: 8px;
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.18);
+            color: #e2e8f0; padding: 8px 16px; border-radius: 999px;
+            font-size: 0.875rem; font-weight: 500;
+        }
+        h1.hero-title {
+            font-weight: 800; font-size: clamp(2.2rem, 5vw, 3.8rem);
+            letter-spacing: -1.5px; line-height: 1.1;
+        }
+        .gradient-text {
+            background: linear-gradient(90deg, #818cf8, #f472b6, #38bdf8);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .btn-hero-main {
+            background: #fff; color: #0f172a; font-weight: 700;
+            padding: 14px 32px; border-radius: 14px; border: none;
+            transition: 0.25s;
+        }
+        .btn-hero-main:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(255,255,255,0.25); color: #0f172a; }
+        .btn-hero-outline {
+            border: 1px solid rgba(255,255,255,0.3); color: #fff;
+            padding: 14px 28px; border-radius: 14px; font-weight: 600;
+            background: rgba(255,255,255,0.04); transition: 0.25s;
+        }
+        .btn-hero-outline:hover { background: rgba(255,255,255,0.12); color: #fff; }
+
+        .stat-strip {
+            background: rgba(255,255,255,0.04);
+            border-top: 1px solid rgba(255,255,255,0.08);
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+            padding: 28px 0;
+        }
+        .stat-num { font-size: 2rem; font-weight: 800; color: #818cf8; }
+        .stat-label { font-size: 0.9rem; color: #94a3b8; }
+
+        .bento-card {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 22px;
+            padding: 28px;
+            height: 100%;
+            transition: 0.3s;
+        }
+        .bento-card:hover {
+            transform: translateY(-6px);
+            background: rgba(255,255,255,0.09);
+            border-color: rgba(129, 140, 248, 0.45);
+        }
+        .icon-badge {
+            width: 52px; height: 52px; border-radius: 14px;
+            display: inline-flex; align-items: center; justify-content: center;
+            font-size: 1.5rem; margin-bottom: 16px;
+            background: linear-gradient(135deg, rgba(99,102,241,0.35), rgba(236,72,153,0.35));
+            color: #c7d2fe;
+        }
+
+        .step-card {
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 18px; padding: 28px; height: 100%;
+            position: relative;
+        }
+        .step-num {
+            width: 40px; height: 40px; border-radius: 12px;
+            background: linear-gradient(135deg, #6366f1, #ec4899);
+            display: inline-flex; align-items: center; justify-content: center;
+            font-weight: 800; margin-bottom: 14px;
+        }
+
+        .mockup-window {
+            background: #111827;
+            border: 1px solid rgba(255,255,255,0.15);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 30px 70px rgba(0,0,0,0.5);
+        }
+        .mockup-bar { background: #1f2937; padding: 12px 16px; display: flex; align-items: center; gap: 6px; }
+        .dot { width: 11px; height: 11px; border-radius: 50%; }
+
+        .faq-dark .accordion-item {
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 14px !important;
+            margin-bottom: 12px;
+            overflow: hidden;
+        }
+        .faq-dark .accordion-button {
+            background: transparent; color: #f8fafc; font-weight: 600;
+            box-shadow: none;
+        }
+        .faq-dark .accordion-button:not(.collapsed) { color: #a5b4fc; background: rgba(99,102,241,0.12); }
+        .faq-dark .accordion-body { color: #94a3b8; }
+
+        .cta-glow {
+            background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #ec4899 100%);
+            border-radius: 28px;
+            padding: 64px 32px;
+            box-shadow: 0 25px 60px rgba(99,102,241,0.35);
+        }
+    </style>
+</head>
+<body>
+
+<!-- Навбар -->
+<nav class="py-3" style="position:relative; z-index:10;">
+    <div class="container d-flex justify-content-between align-items-center">
+        <a href="{% url 'landing' %}" class="d-flex align-items-center gap-2 text-decoration-none fs-4 fw-bold">
+            <i class="bi bi-bar-chart-fill gradient-text"></i>
+            <span class="gradient-text">QuizCraft</span>
+        </a>
+        <div class="d-flex align-items-center gap-3">
+            <a href="#features" class="text-decoration-none text-light opacity-75 d-none d-md-inline">Возможности</a>
+            <a href="#how" class="text-decoration-none text-light opacity-75 d-none d-md-inline">Как это работает</a>
+            <a href="#faq" class="text-decoration-none text-light opacity-75 d-none d-md-inline">Вопросы</a>
+            <a href="{% url 'login' %}" class="btn btn-hero-outline btn-sm px-3 py-2">Войти</a>
+            <a href="{% url 'register' %}" class="btn btn-light text-dark fw-semibold btn-sm px-3 py-2 rounded-3">Регистрация</a>
+        </div>
+    </div>
+</nav>
+
+<!-- Hero -->
+<section class="hero">
+    <div class="container">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-6">
+                <div class="badge-glow mb-4">
+                    <i class="bi bi-stars text-warning"></i> Умная проверка ответов и аналитика
+                </div>
+                <h1 class="hero-title mb-3">
+                    Тесты и опросы,<br>которые <span class="gradient-text">вдохновляют</span>
+                </h1>
+                <p class="fs-5 text-light opacity-75 mb-4" style="max-width: 540px;">
+                    Создавайте тесты с автопроверкой, частичными баллами, ручной оценкой эссе и защитой от повторных прохождений. Делитесь ссылкой и следите за результатами в реальном времени.
+                </p>
+                <div class="d-flex flex-wrap gap-3 mb-4">
+                    <a href="{% url 'register' %}" class="btn btn-hero-main">
+                        Создать первый тест <i class="bi bi-arrow-right ms-1"></i>
+                    </a>
+                    <a href="#how" class="btn btn-hero-outline">Как это работает</a>
+                </div>
+                <div class="small text-light opacity-75">
+                    <i class="bi bi-check-circle-fill text-success me-1"></i> Бесплатно
+                    <span class="mx-2">·</span>
+                    <i class="bi bi-check-circle-fill text-success me-1"></i> Без установки
+                    <span class="mx-2">·</span>
+                    <i class="bi bi-check-circle-fill text-success me-1"></i> 3 типа вопросов + эссе
+                </div>
+            </div>
+
+            <!-- Живой макет -->
+            <div class="col-lg-6">
+                <div class="mockup-window">
+                    <div class="mockup-bar">
+                        <span class="dot" style="background:#ef4444;"></span>
+                        <span class="dot" style="background:#f59e0b;"></span>
+                        <span class="dot" style="background:#10b981;"></span>
+                        <span class="ms-auto small text-secondary">quizcraft / тест по Python</span>
+                    </div>
+                    <div class="p-4">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <span class="badge text-bg-success">Опубликован</span>
+                            <span class="small text-secondary">Вопрос 2 из 3</span>
+                        </div>
+                        <div class="progress mb-4" style="height: 6px; background:#1f2937;">
+                            <div class="progress-bar bg-info" style="width: 66%"></div>
+                        </div>
+                        <h5 class="fw-bold mb-3">Что выведет <code>print(2 ** 3)</code>?</h5>
+                        <div class="p-3 mb-2 rounded-3 border border-info bg-info bg-opacity-10 fw-semibold">
+                            <i class="bi bi-check-circle-fill text-info me-2"></i> 8
+                        </div>
+                        <div class="p-3 mb-2 rounded-3 border border-secondary text-light opacity-75">
+                            6
+                        </div>
+                        <div class="p-3 rounded-3 border border-secondary text-light opacity-75">
+                            9
+                        </div>
+                        <div class="mt-4 p-3 rounded-3" style="background:#1f2937;">
+                            <div class="d-flex justify-content-between small text-secondary mb-1">
+                                <span>Точность ответов класса</span>
+                                <span>87%</span>
+                            </div>
+                            <div class="progress" style="height: 8px; background:#374151;">
+                                <div class="progress-bar bg-success" style="width: 87%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Полоса цифр -->
+<section class="stat-strip">
+    <div class="container">
+        <div class="row text-center g-4">
+            <div class="col-6 col-md-3">
+                <div class="stat-num">3+</div>
+                <div class="stat-label">Типа вопросов: один, несколько, текст</div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="stat-num">100%</div>
+                <div class="stat-label">Серверная проверка правил и защита от накрутки</div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="stat-num">0.5</div>
+                <div class="stat-label">Частичный балл за неполный ответ в мультивыборе</div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="stat-num">CSV / %</div>
+                <div class="stat-label">Наглядная аналитика по каждому вопросу</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Возможности -->
+<section class="py-5" id="features">
+    <div class="container py-4">
+        <div class="text-center mb-5">
+            <span class="badge-glow mb-2">Возможности</span>
+            <h2 class="fw-bold display-6 mt-3">Всё для серьёзного тестирования</h2>
+            <p class="text-secondary mx-auto" style="max-width: 600px;">
+                Не просто формы, а полноценная система оценки знаний с гибкими настройками.
+            </p>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-md-6 col-lg-4">
+                <div class="bento-card">
+                    <div class="icon-badge"><i class="bi bi-ui-checks"></i></div>
+                    <h5 class="fw-bold">3 типа вопросов</h5>
+                    <p class="text-secondary mb-0">Один вариант, несколько вариантов и развернутый текстовый ответ.</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-4">
+                <div class="bento-card">
+                    <div class="icon-badge"><i class="bi bi-check2-square"></i></div>
+                    <h5 class="fw-bold">Галочка «Верный»</h5>
+                    <p class="text-secondary mb-0">Удобный конструктор: отмечайте правильные ответы без звёздочек и ручного текста.</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-4">
+                <div class="bento-card">
+                    <div class="icon-badge"><i class="bi bi-calculator"></i></div>
+                    <h5 class="fw-bold">Умные баллы</h5>
+                    <p class="text-secondary mb-0">100% шкала, частичные баллы за несколько ответов и честный статус «Сдал / Не сдал».</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-4">
+                <div class="bento-card">
+                    <div class="icon-badge"><i class="bi bi-pencil-square"></i></div>
+                    <h5 class="fw-bold">Проверка эссе</h5>
+                    <p class="text-secondary mb-0">Короткие ответы проверяются автоматически, развернутые — вручную преподавателем.</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-4">
+                <div class="bento-card">
+                    <div class="icon-badge"><i class="bi bi-shield-lock"></i></div>
+                    <h5 class="fw-bold">Конфиденциальность</h5>
+                    <p class="text-secondary mb-0">Чужие тесты недоступны для редактирования, а повторное прохождение блокируется.</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-4">
+                <div class="bento-card">
+                    <div class="icon-badge"><i class="bi bi-bar-chart-line"></i></div>
+                    <h5 class="fw-bold">Глубокая аналитика</h5>
+                    <p class="text-secondary mb-0">Таблица учеников, проценты, графики по вариантам и разбор каждого вопроса.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Как это работает -->
+<section class="py-5" id="how" style="background: rgba(255,255,255,0.02);">
+    <div class="container py-4">
+        <div class="text-center mb-5">
+            <span class="badge-glow mb-2">Процесс</span>
+            <h2 class="fw-bold display-6 mt-3">От идеи до результата за 4 шага</h2>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-6 col-lg-3">
+                <div class="step-card">
+                    <div class="step-num">1</div>
+                    <h5 class="fw-bold">Создайте тест</h5>
+                    <p class="text-secondary small mb-0">Задайте название и описание. Черновик виден только вам.</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <div class="step-card">
+                    <div class="step-num">2</div>
+                    <h5 class="fw-bold">Добавьте вопросы</h5>
+                    <p class="text-secondary small mb-0">Отметьте галочкой «Верный» или выберите режим проверки текста.</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <div class="step-card">
+                    <div class="step-num">3</div>
+                    <h5 class="fw-bold">Опубликуйте</h5>
+                    <p class="text-secondary small mb-0">Получите уникальную ссылку и отправьте ученикам.</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <div class="step-card">
+                    <div class="step-num">4</div>
+                    <h5 class="fw-bold">Смотрите анализ</h5>
+                    <p class="text-secondary small mb-0">Баллы, проценты, ошибки и ручная оценка эссе в одном отчёте.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Для кого -->
+<section class="py-5">
+    <div class="container py-4">
+        <div class="row g-4 align-items-center">
+            <div class="col-lg-5">
+                <span class="badge-glow mb-3">Аудитория</span>
+                <h2 class="fw-bold display-6 mb-3">Кому подходит QuizCraft</h2>
+                <p class="text-secondary mb-4">
+                    Платформа одинаково удобна для быстрых опросов и строгих контрольных тестов.
+                </p>
+                <div class="d-flex align-items-start gap-3 mb-3">
+                    <i class="bi bi-mortarboard-fill fs-4 text-info"></i>
+                    <div>
+                        <strong>Преподавателям</strong>
+                        <div class="text-secondary small">Проверка знаний, мини-тесты, развернутые ответы.</div>
+                    </div>
+                </div>
+                <div class="d-flex align-items-start gap-3 mb-3">
+                    <i class="bi bi-people-fill fs-4 text-warning"></i>
+                    <div>
+                        <strong>Организаторам</strong>
+                        <div class="text-secondary small">Обратная связь после мероприятий и лекций.</div>
+                    </div>
+                </div>
+                <div class="d-flex align-items-start gap-3 mb-3">
+                    <i class="bi bi-clipboard-data-fill fs-4 text-success"></i>
+                    <div>
+                        <strong>Студентам</strong>
+                        <div class="text-secondary small">Анкеты для исследований и курсовых работ.</div>
+                    </div>
+                </div>
+                <div class="d-flex align-items-start gap-3">
+                    <i class="bi bi-person-badge-fill fs-4 text-danger"></i>
+                    <div>
+                        <strong>HR и командам</strong>
+                        <div class="text-secondary small">Мини-опросы вовлечённости и внутренние срезы.</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-7">
+                <div class="row g-3">
+                    <div class="col-6">
+                        <div class="bento-card text-center">
+                            <i class="bi bi-lightning-charge-fill fs-1 text-warning"></i>
+                            <h6 class="fw-bold mt-2">Быстрый запуск</h6>
+                            <p class="small text-secondary mb-0">Опрос готов за пару минут</p>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="bento-card text-center">
+                            <i class="bi bi-shield-check fs-1 text-success"></i>
+                            <h6 class="fw-bold mt-2">Честные правила</h6>
+                            <p class="small text-secondary mb-0">Повторный ответ не пройдёт</p>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="bento-card text-center">
+                            <i class="bi bi-pie-chart-fill fs-1 text-info"></i>
+                            <h6 class="fw-bold mt-2">Наглядные %</h6>
+                            <p class="small text-secondary mb-0">Статусы и графики</p>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="bento-card text-center">
+                            <i class="bi bi-link-45deg fs-1 text-primary"></i>
+                            <h6 class="fw-bold mt-2">Прямые ссылки</h6>
+                            <p class="small text-secondary mb-0">Переход в 1 клик</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- FAQ -->
+<section class="py-5 faq-dark" id="faq">
+    <div class="container" style="max-width: 820px;">
+        <div class="text-center mb-5">
+            <span class="badge-glow mb-2">FAQ</span>
+            <h2 class="fw-bold display-6 mt-3">Частые вопросы</h2>
+        </div>
+        <div class="accordion" id="faqAcc">
+            <div class="accordion-item">
+                <h2 class="accordion-header">
+                    <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#f1">
+                        Как считается оценка в тесте?
+                    </button>
+                </h2>
+                <div id="f1" class="accordion-collapse collapse show" data-bs-parent="#faqAcc">
+                    <div class="accordion-body">
+                        За каждый вопрос с отмеченным правильным ответом начисляется до 1 балла. Для вопросов с несколькими вариантами работает частичный балл, а итог переводится в проценты и статус.
+                    </div>
+                </div>
+            </div>
+            <div class="accordion-item">
+                <h2 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#f2">
+                        Можно ли проверять развернутые ответы вручную?
+                    </button>
+                </h2>
+                <div id="f2" class="accordion-collapse collapse" data-bs-parent="#faqAcc">
+                    <div class="accordion-body">
+                        Да. У текстового вопроса есть три режима: без оценки, короткий ответ (автопроверка по эталону) и развернутый ответ (проверяет автор кнопками «Верно / Неверно»).
+                    </div>
+                </div>
+            </div>
+            <div class="accordion-item">
+                <h2 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#f3">
+                        Может ли ученик пройти тест дважды?
+                    </button>
+                </h2>
+                <div id="f3" class="accordion-collapse collapse" data-bs-parent="#faqAcc">
+                    <div class="accordion-body">
+                        Нет, сервер сохраняет результат за пользователем и при повторной попытке показывает уже полученный балл.
+                    </div>
+                </div>
+            </div>
+            <div class="accordion-item">
+                <h2 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#f4">
+                        Как ученик находит тест учителя?
+                    </button>
+                </h2>
+                <div id="f4" class="accordion-collapse collapse" data-bs-parent="#faqAcc">
+                    <div class="accordion-body">
+                        Двумя способами: через общий каталог опубликованных тестов или по прямой ссылке, которую преподаватель присылает в чат.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CTA -->
+<section class="pb-5">
+    <div class="container">
+        <div class="cta-glow text-center">
+            <h2 class="fw-bold display-6 mb-3">Готовы проверить знания?</h2>
+            <p class="fs-5 mb-4 opacity-90">Зарегистрируйтесь и создайте свой первый тест за 2 минуты.</p>
+            <a href="{% url 'register' %}" class="btn btn-light btn-lg text-dark fw-bold px-5 py-3 rounded-4">
+                Начать бесплатно <i class="bi bi-arrow-right ms-1"></i>
+            </a>
+        </div>
+    </div>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
