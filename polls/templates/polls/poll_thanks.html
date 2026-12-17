@@ -3,9 +3,21 @@
 <div class="glass-card text-center p-5 mt-4 fade-up">
     <div class="display-3 text-success mb-2"><i class="bi bi-patch-check-fill"></i></div>
     <h2 class="h3 fw-bold">Ответы успешно отправлены!</h2>
-    <p class="text-muted mb-4">Тест «{{ poll.title }}» пройден.</p>
+    <p class="text-muted mb-4">
+        {% if poll.form_type == 'survey' %}
+            Опрос «{{ poll.title }}» пройден.
+        {% else %}
+            Тест «{{ poll.title }}» пройден.
+        {% endif %}
+    </p>
 
-    {% if response.max_score > 0 %}
+    {% if poll.form_type == 'survey' %}
+        <div class="alert alert-success d-inline-block px-5 py-4 rounded-4 shadow-sm">
+            <h4 class="mb-1"><i class="bi bi-check2-circle me-1"></i> Спасибо! Ваши ответы отправлены.</h4>
+            <p class="mb-0 small text-muted">Результаты опроса доступны автору в разделе «Результаты».</p>
+        </div>
+
+    {% elif response.max_score > 0 %}
         <div class="d-inline-flex align-items-center justify-content-center rounded-circle mb-3 score-ring"
              data-percent="{{ percent }}"
              data-max="{{ response.max_score }}"
@@ -21,9 +33,10 @@
         </div>
 
         <div id="resultStatus" class="fw-semibold mb-4"></div>
+
     {% else %}
         <div class="alert alert-secondary d-inline-block px-4 rounded-4">
-            Это опрос без правильных ответов (оценка не выставляется).
+            Ответы сохранены. В этой форме нет автоматически оцениваемых вопросов.
         </div>
     {% endif %}
 
@@ -32,26 +45,24 @@
     </div>
 </div>
 
-<!-- ХЛОПУШКА (confetti) -->
+{% if response.max_score > 0 %}
 <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
-
 <script>
     document.querySelectorAll('.score-ring').forEach(function (ring) {
         const pct = Math.max(0, Math.min(100, parseInt(ring.dataset.percent, 10) || 0));
         const maxScore = parseFloat(ring.dataset.max) || 0;
         const inner = ring.querySelector('.score-inner');
 
-        // Цвет в зависимости от процента
-        let color = '#ef4444'; // красный (<60%)
+        let color = '#ef4444';
         let statusText = 'Пока слабовато. Попробуйте пройти ещё раз!';
         let statusClass = 'text-danger';
 
         if (pct >= 100) {
-            color = '#10b981'; // зелёный
+            color = '#10b981';
             statusText = 'Отлично! Идеальный результат!';
             statusClass = 'text-success';
         } else if (pct >= 60) {
-            color = '#f59e0b'; // жёлтый/оранжевый
+            color = '#f59e0b';
             statusText = 'Хорошо! Вы успешно прошли тест.';
             statusClass = 'text-warning';
         }
@@ -66,7 +77,6 @@
             statusEl.className = 'fw-semibold mb-4 ' + statusClass;
         }
 
-        // Плавное заполнение кружка от 0 до pct
         const duration = 900;
         const start = performance.now();
         function animate(now) {
@@ -79,7 +89,6 @@
         }
         requestAnimationFrame(animate);
 
-        // Хлопушка при хорошем/отличном результате
         if (maxScore > 0 && pct >= 60 && typeof confetti === 'function') {
             confetti({
                 particleCount: 130,
@@ -93,4 +102,5 @@
         }
     });
 </script>
+{% endif %}
 {% endblock %}
